@@ -1,0 +1,53 @@
+AP1000 SINGLE ASSEMBLY SERPENT MODEL: DIMENSIONS AND REFERENCES
+All lengths are in centimetres unless stated otherwise.
+These values match single_assembly.inp (updated 2026-12-20).
+
+1. PUBLICLY DOCUMENTED DESIGN CHARACTERISTICS
+Lattice: 17 x 17, 264 fuel rods, 24 guide thimbles + 1 instrument thimble [1, 2]
+Active fuel length: 168 in = 426.72 [1]
+Fuel rod outer diameter: 0.374 in -> cladding outer radius 0.475 [1, 2]
+Rod pitch: 0.496 in = 1.26 [1, 2]
+Guide thimble: 0.442 in ID x 0.482 in OD -> radii 0.561 / 0.612 [1, 2]
+Assembly pitch: 8.466 in = 21.504 [1, 2]
+
+2. VALUES TAKEN FROM OTHER SOURCES
+Pellet radius: 0.410 [3]
+Gap outer radius / cladding inner radius: 0.418 [3]
+Fuel density: 95.5 % of theoretical UO2 density (10.96 g/cc) = 10.466 g/cc
+Guide thimble placement: standard Westinghouse 17x17 layout (rows 3, 4, 6,
+9, 12, 14, 15), instrument thimble in the centre position.
+
+3. MODELLING ASSUMPTIONS
+Enrichments: 4.120 w/o interior rods, 3.260 w/o edge rods (arbitrary,
+within the 2.35-4.95 w/o range).
+Cladding and thimbles: ZIRLO, approximated as Zr-1Nb-1Sn-0.1Fe, 6.55 g/cc.
+Coolant: light water, 580 K, 15.5 MPa, 0.724 g/cc, no soluble boron.
+Temperatures: fuel 900 K, gap and cladding 600 K, water 580 K.
+
+4. DERIVED MODEL DIMENSIONS
+Pin lattice width: 21.42 (17 x 1.26); water gap to the 21.504 assembly pitch.
+Model cross-section: 21.504 x 21.504 (x, y from -10.752 to +10.752).
+Active region: z = -213.36 to +213.36.
+Upper and lower water layers: 100 each (user specification).
+Total model height: 626.72; outer axial boundaries z = -313.36 and +313.36.
+Boundary conditions: periodic in x and y, vacuum in z (user specification).
+
+5. REFERENCES
+[1] Westinghouse, AP1000 Pre-Construction Safety Report,
+UKP-GW-GL-793NP, section 22, Fuel System, Nuclear and Thermal
+Hydraulic Design. PDF page 3865, design characteristics table.
+https://westinghousenuclear.com/media/qzol2ioy/ukp-gw-gl-793np-sm_compressed.pdf#page=3865
+
+[2] US Nuclear Regulatory Commission, NUREG-1793, Safety Evaluation
+Report Related to Certification of the AP1000 Standard Design,
+Chapter 4: Reactor, section 4.2 (fuel system design).
+https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/initial/chapter4.pdf#page=2
+
+[3] CASL VERA Core Physics Benchmark Progression Problem
+Specifications (Westinghouse 17x17 fuel), used for pellet and
+cladding inner radii.
+
+6. LIMITATIONS
+Values under section 1 are as quoted in the input file header and should
+be checked against the cited tables before they appear in the thesis.
+Spacer grids, nozzles, plenums and end plugs are omitted.

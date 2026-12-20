@@ -1,0 +1,226 @@
+% ==========================================================================
+% AP1000-like full core, 157 fuel assemblies, fresh fuel, hot full power state
+% FULL core, no symmetry used
+% 
+%
+% Same physics as ../single_assembly (KTH ENDF/B-VIII.1 library), plus:
+%   - 3 fuel types: A 2.35 w/o, B 3.40 w/o (interior checkerboard),
+%     C 4.45 w/o (outer ring). Simple first-core style pattern, NOT the real
+%     AP1000 loading (no IFBA / burnable absorbers, no control rods).
+%   - Soluble boron 1000 ppm in the water (change in mat water).
+%   - Radial reflector: water out to r = 190.0 cm (>= 25 cm beyond the
+%     outermost fuel corner). Axial reflector: 30 cm water above and below
+%     the 426.72 cm active fuel. Then vacuum (black boundary).
+%   - No core shroud, barrel, nozzles, grids or plenum: water only.
+% ==========================================================================
+
+set title "AP1000 core full, no symmetry"
+
+% ---------------------------- Pin universes -------------------------------
+pin fa                      % fuel rod, 2.35 w/o
+fuelA   0.410
+gap     0.418
+clad    0.475
+water
+
+pin fb                      % fuel rod, 3.40 w/o
+fuelB   0.410
+gap     0.418
+clad    0.475
+water
+
+pin fc                      % fuel rod, 4.45 w/o
+fuelC   0.410
+gap     0.418
+clad    0.475
+water
+
+pin g                       % guide / instrument thimble
+water   0.561
+clad2   0.612
+water
+
+pin W                       % empty core position: water only
+water
+
+% ---------------------------- Assembly lattices ---------------------------
+lat latA 1 0.0 0.0 17 17 1.260
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa fa fa g fa fa g fa fa g fa fa fa fa fa
+fa fa fa g fa fa fa fa fa fa fa fa fa g fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa g fa fa g fa fa g fa fa g fa fa g fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa g fa fa g fa fa g fa fa g fa fa g fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa g fa fa g fa fa g fa fa g fa fa g fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa g fa fa fa fa fa fa fa fa fa g fa fa fa
+fa fa fa fa fa g fa fa g fa fa g fa fa fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+
+lat latB 1 0.0 0.0 17 17 1.260
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb fb fb g fb fb g fb fb g fb fb fb fb fb
+fb fb fb g fb fb fb fb fb fb fb fb fb g fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb g fb fb g fb fb g fb fb g fb fb g fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb g fb fb g fb fb g fb fb g fb fb g fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb g fb fb g fb fb g fb fb g fb fb g fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb g fb fb fb fb fb fb fb fb fb g fb fb fb
+fb fb fb fb fb g fb fb g fb fb g fb fb fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+
+lat latC 1 0.0 0.0 17 17 1.260
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc fc fc g fc fc g fc fc g fc fc fc fc fc
+fc fc fc g fc fc fc fc fc fc fc fc fc g fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc g fc fc g fc fc g fc fc g fc fc g fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc g fc fc g fc fc g fc fc g fc fc g fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc g fc fc g fc fc g fc fc g fc fc g fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc g fc fc fc fc fc fc fc fc fc g fc fc fc
+fc fc fc fc fc g fc fc g fc fc g fc fc fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+
+% Assembly universes A, B, C: 17x17 pin lattice (21.420 cm) + water gap
+% up to the 21.504 cm assembly pitch
+surf sl  sqc 0.0 0.0 10.710
+cell aA1 A fill latA -sl
+cell aA2 A water     sl
+cell aB1 B fill latB -sl
+cell aB2 B water     sl
+cell aC1 C fill latC -sl
+cell aC2 C water     sl
+
+% ---------------------------- Core lattice --------------------------------
+% 15 x 15 positions, pitch 21.504 cm, centred at (0,0). The map is 8-fold symmetric, so the row order does not matter.
+% 157 assemblies: 61 x A, 60 x B, 36 x C. W = water.
+lat core 1 0.0 0.0 15 15 21.504
+W W W W W W C C C W W W W W W
+W W W W C C B A B C C W W W W
+W W W C A B A B A B A C W W W
+W W C A B A B A B A B A C W W
+W C A B A B A B A B A B A C W
+W C B A B A B A B A B A B C W
+C B A B A B A B A B A B A B C
+C A B A B A B A B A B A B A C
+C B A B A B A B A B A B A B C
+W C B A B A B A B A B A B C W
+W C A B A B A B A B A B A C W
+W W C A B A B A B A B A C W W
+W W W C A B A B A B A C W W W
+W W W W C C B A B C C W W W W
+W W W W W W C C C W W W W W W
+
+% ---------------------------- Root geometry -------------------------------
+surf score sqc 0.0 0.0 161.280      % edge of the 15 x 15 core lattice
+surf scyl  cyl 0.0 0.0 190.0         % outer edge of the radial water reflector
+surf za1   pz -213.360             % bottom of active fuel
+surf za2   pz  213.360             % top of active fuel
+surf zb    pz -243.360             % bottom of axial water reflector
+surf zt    pz  243.360             % top of axial water reflector
+
+cell c_core 0 fill core -score -scyl za1 -za2   % fuel region
+cell c_rad  0 water      score -scyl za1 -za2   % radial water reflector
+cell c_bot  0 water           -scyl zb  -za1    % water below the core
+cell c_top  0 water           -scyl za2 -zt     % water above the core
+cell c_out1 0 outside          scyl             % outside: radially
+cell c_out2 0 outside         -scyl -zb         % outside: below
+cell c_out3 0 outside         -scyl  zt         % outside: above
+
+% ---------------------------- Boundary conditions -------------------------
+set bc 1                    % black (vacuum) everywhere
+
+% ---------------------------- Materials -----------------------------------
+% UO2, 95.5 % TD (10.960 g/cc) -> 10.466 g/cc, mass fractions
+mat fuelA -10.466 tmp 900 rgb 255 230 0   % 2.35 w/o
+92235.09c -0.020715
+92238.09c -0.860790
+8016.09c  -0.118494
+
+mat fuelB -10.466 tmp 900 rgb 255 170 0   % 3.40 w/o
+92235.09c -0.029971
+92238.09c -0.851521
+8016.09c  -0.118508
+
+mat fuelC -10.466 tmp 900 rgb 200 90 0   % 4.45 w/o
+92235.09c -0.039226
+92238.09c -0.842252
+8016.09c  -0.118522
+
+% He fill gas
+mat gap -0.001 tmp 600 rgb 200 200 200
+2004.06c 1.0
+
+% ZIRLO cladding (approx. Zr-1Nb-1Sn-0.1Fe), 6.550 g/cc
+mat clad -6.550 tmp 600 rgb 150 150 150
+40090.06c -0.5
+40091.06c -0.11
+40092.06c -0.17
+40094.06c -0.17
+40096.06c -0.0255
+41093.06c -0.010
+50120.06c -0.0100
+26056.06c -0.001
+
+% Thimble tube, same ZIRLO
+mat clad2 -6.550 tmp 600 rgb 150 150 150
+40090.06c -0.5
+40091.06c -0.11
+40092.06c -0.17
+40094.06c -0.17
+40096.06c -0.0255
+41093.06c -0.010
+50120.06c -0.0100
+26056.06c -0.001
+
+% Light water, 580 K, 15.5 MPa (0.724 g/cc) with 1000 ppm natural boron
+% (mass fractions: H2O 0.999, B-10 1.843E-4, B-11 8.157E-4)
+mat water -0.724 tmp 580 moder lwtr 1001 rgb 0 100 255
+1001.03c -0.111786
+8016.03c -0.887214
+5010.03c -1.843E-4
+5011.03c -8.157E-4
+
+% S(a,b) for H in H2O, discrete table at exactly 580.0 K (KTH library)
+therm lwtr h-h2o.70t
+
+% ---------------------------- Run parameters ------------------------------
+% 100 inactive cycles: a full core needs more for the source to converge
+set pop 1000000 300 100        % neutrons/cycle, active cycles, inactive cycles
+set power 3.4E9           % W: AP1000 3400 MWth; normalises detectors
+set gcu -1                  % no group constant generation (not needed here)
+set acelib "/xsdata/ACE/endfb8.1-kth/endfb81.xsdata"
+set ures 1                  % unresolved-resonance probability tables
+
+% ---------------------------- Detectors -----------------------------------
+% One bin per assembly position (15 x 15) and 20 axial bins of 21.336 cm
+% over the active height. By symmetry, the 8 mirror positions of every
+% assembly (and the top/bottom mirror bins) should agree within statistics.
+% pow: fission energy deposition (response -8) = power in W per bin
+% flx: neutron flux integrated over the bin volume (no response = flux)
+det pow dr -8 void dx -161.280 161.280 15 dy -161.280 161.280 15 dz -213.360 213.360 20
+det flx            dx -161.280 161.280 15 dy -161.280 161.280 15 dz -213.360 213.360 20
+
+% ---------------------------- Plots ---------------------------------------
+plot 3 2000 2000 0.0     % xy cut through the core
+plot 1 2000 2000 0.0     % yz cut

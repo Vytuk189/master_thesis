@@ -1,0 +1,139 @@
+% ==========================================================================
+% Single AP1000 fuel assembly (17x17 XL Robust type, 264 fuel rods,
+% 24 guide thimbles + 1 instrument thimble)
+%   - radial: periodic (x, y)
+%   - axial : 100 cm water above and below the 426.720 cm active length,
+%             then vacuum (z)
+%
+% Sources (Westinghouse AP1000 DCD / NRC):
+%   active length 168 in = 426.720 cm, fuel rod OD 0.374 in, 17x17, 264 rods
+%   rod pitch 0.496 in = 1.260 cm, guide thimble 0.442 ID x 0.482 OD in
+%   pellet / clad inner radius: CASL VERA Westinghouse 17x17 spec
+%   assembly pitch 8.466 in = 21.504 cm
+% Enrichments are arbitrary (within 2.35-4.95 w/o): 4.120 interior,
+% 3.260 edge rods.
+% ==========================================================================
+
+set title "AP1000 single fuel assembly"
+
+% ---------------------------- Pin universes -------------------------------
+pin f                       % interior fuel rod (4.120 w/o)
+fuel1   0.410
+gap     0.418
+clad    0.475
+water
+
+pin e                       % edge fuel rod (3.260 w/o)
+fuel2   0.410
+gap     0.418
+clad    0.475
+water
+
+pin g                       % guide / instrument thimble
+water   0.561
+clad2   0.612
+water
+
+% ---------------------------- Lattice -------------------------------------
+lat alat 1 0.0 0.0 17 17 1.260
+e e e e e e e e e e e e e e e e e
+e f f f f f f f f f f f f f f f e
+e f f f f g f f g f f g f f f f e
+e f f g f f f f f f f f f g f f e
+e f f f f f f f f f f f f f f f e
+e f g f f g f f g f f g f f g f e
+e f f f f f f f f f f f f f f f e
+e f f f f f f f f f f f f f f f e
+e f g f f g f f g f f g f f g f e
+e f f f f f f f f f f f f f f f e
+e f f f f f f f f f f f f f f f e
+e f g f f g f f g f f g f f g f e
+e f f f f f f f f f f f f f f f e
+e f f g f f f f f f f f f g f f e
+e f f f f g f f g f f g f f f f e
+e f f f f f f f f f f f f f f f e
+e e e e e e e e e e e e e e e e e
+
+% Assembly universe: pin lattice (17 x 1.260 = 21.420 cm) + inter-assembly
+% water gap up to 21.504 cm pitch
+surf sl  sqc 0.0 0.0 10.710
+cell a1  asm fill alat -sl
+cell a2  asm water    sl
+
+% ---------------------------- Root geometry -------------------------------
+surf sbox cuboid -10.752 10.752 -10.752 10.752 -313.360 313.360   % 21.504 cm pitch, 100 cm water each side
+surf pz2  pz -213.360             % bottom of active fuel
+surf pz3  pz  213.360             % top of active fuel
+
+cell c_bot 0 water      -sbox -pz2
+cell c_act 0 fill asm   -sbox  pz2 -pz3
+cell c_top 0 water      -sbox  pz3
+cell c_out 0 outside     sbox
+
+% ---------------------------- Materials -----------------------------------
+% UO2, 95.5 % TD (10.960 g/cc) -> 10.466 g/cc, mass fractions
+mat fuel1 -10.466 tmp 900 rgb 255 200 0
+92235.09c -0.036316
+92238.09c -0.845141
+8016.09c  -0.118544
+
+mat fuel2 -10.466 tmp 900 rgb 255 150 0
+92235.09c -0.028736
+92238.09c -0.852731
+8016.09c  -0.118533
+
+% He fill gas
+mat gap -0.001 tmp 600 rgb 200 200 200
+2004.06c 1.0
+
+% ZIRLO cladding (approx. Zr-1Nb-1Sn-0.1Fe), 6.550 g/cc
+mat clad -6.550 tmp 600 rgb 150 150 150
+40090.06c -0.5
+40091.06c -0.11
+40092.06c -0.17
+40094.06c -0.17
+40096.06c -0.0255
+41093.06c -0.010
+50120.06c -0.0100
+26056.06c -0.001
+
+% Thimble tube, same ZIRLO
+mat clad2 -6.550 tmp 600 rgb 150 150 150
+40090.06c -0.5
+40091.06c -0.11
+40092.06c -0.17
+40094.06c -0.17
+40096.06c -0.0255
+41093.06c -0.010
+50120.06c -0.0100
+26056.06c -0.001
+
+% Light water, ~580 K, 15.5 MPa (0.724 g/cc), no soluble boron
+% KTH ENDF/B-VIII.1 suffixes: .03c = 300 K, .06c = 600 K, .09c = 900 K.
+% Serpent only broadens data UP to the material temperature, so the
+% 580 K water uses the 300 K (.03c) data.
+mat water -0.724 tmp 580 moder lwtr 1001 rgb 0 100 255
+1001.03c 2.0
+8016.03c 1.0
+
+% S(a,b) for H in H2O, DISCRETE tables from the KTH ENDF/B-VIII.1 library
+% (Serpent 2.1.31 cannot read the continuous LANL ENDF81SaB tables).
+% Suffix = temperature index; h-h2o.70t is exactly 580.0 K.
+therm lwtr h-h2o.70t
+
+% ---------------------------- Boundary conditions -------------------------
+% x: periodic, y: periodic, z: vacuum (black)
+set bc 3 3 1
+
+% ---------------------------- Run parameters ------------------------------
+set pop 2000 300 50        % neutrons/cycle, active cycles, inactive cycles
+% KTH-processed ENDF/B-VIII.1: its Serpent directory lists discrete S(a,b)
+% tables that Serpent 2.1.31 can read (see README in that folder).
+set acelib "/xsdata/ACE/endfb8.1-kth/endfb81.xsdata"
+set ures 1                  % unresolved-resonance probability tables
+set seed 1234567
+
+
+% ---------------------------- Plots ---------------------------------------
+plot 3 1000 1000
+plot 1 1000 1000
